@@ -1,0 +1,31 @@
+# Pins every tool the workshop needs, so everyone runs the same versions.
+#   mise trust && mise install     # once, from this folder
+#   mise run setup                 # install gems, prepare databases, run all tests
+# mise applies these versions in this folder and every folder below it.
+
+[tools]
+ruby = "3.4.11"
+node = "22"
+gh = "2"
+gemini = "0.65.0"   # Gemini CLI (npm:@google/gemini-cli)
+
+[tasks.setup]
+description = "Install gems, prepare databases and run the tests for all three services"
+run = [
+  "cd services/catalog && bin/setup --skip-server && bin/ci",
+  "cd services/listings && bin/setup --skip-server && bundle exec rspec",
+  "cd services/syndicator && bin/setup --skip-server && bin/rails test",
+  "cd shop-harness && rake -T",
+]
+
+[tasks.doctor]
+description = "Check the tools and settings the workshop needs"
+run = [
+  "ruby -v",
+  "bundle -v",
+  "node -v",
+  "gemini --version",
+  "gh --version | head -1",
+  "git config user.name || echo 'git user.name is not set: git config --global user.name \"Your Name\"'",
+  "test -n \"$GEMINI_API_KEY\" && echo 'GEMINI_API_KEY is set' || echo 'GEMINI_API_KEY is not set (needed for Gemini CLI)'",
+]
